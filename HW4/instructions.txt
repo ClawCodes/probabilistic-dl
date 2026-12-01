@@ -1,0 +1,3 @@
+For this assignment, we ask you to pick a generative model using normalizing flows, diffusion, flow matching, or a related method and use it to explore training and testing on a problem of interest to you.
+
+The report for this should be similar to previous assignments where you analyze how different choices in parameters, architectures, etc effect performance

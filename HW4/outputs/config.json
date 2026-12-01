@@ -1,0 +1,62 @@
+{
+  "toy": {
+    "hidden": 64,
+    "depth": 3,
+    "temb": 32,
+    "steps": 10000,
+    "batch": 256,
+    "lr": 0.001,
+    "eval_every": 250,
+    "nfe_grid": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128
+    ]
+  },
+  "mnist": {
+    "unet_c": 32,
+    "mlp_hidden": 272,
+    "mlp_wide_hidden": 1024,
+    "mlp_depth": 3,
+    "mlp_temb": 128,
+    "steps": 10000,
+    "batch": 128,
+    "lr": 0.001,
+    "eval_every": 500,
+    "n_gen": 2000,
+    "nfe_list": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      100
+    ],
+    "grid_nfe": [
+      1,
+      2,
+      4,
+      16,
+      100
+    ],
+    "memo_sizes": [
+      100,
+      1000,
+      10000,
+      60000
+    ],
+    "arch_memo_size": 1000,
+    "ot_batch_sizes": [
+      32,
+      128,
+      512,
+      2048
+    ]
+  }
+}

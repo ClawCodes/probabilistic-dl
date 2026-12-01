@@ -1,0 +1,25 @@
+== toy: N(0, I) -> two moons
+== MNIST
+  classifier test accuracy 0.9876
+  trained mnist_unet_independent_uniform_n60000_b128 (612,129 params) in 919s; final train/test loss 0.1738/0.1716
+  evaluated mnist_unet_independent_uniform_n60000_b128 in 99s; KID@100 = 0.0136
+  trained mnist_mlp_independent_uniform_n60000_b128 (610,880 params) in 69s; final train/test loss 1.0385/1.0374
+  evaluated mnist_mlp_independent_uniform_n60000_b128 in 13s; KID@100 = 0.9334
+  trained mnist_mlp_wide_independent_uniform_n60000_b128 (3,837,712 params) in 100s; final train/test loss 0.6362/0.6344
+  evaluated mnist_mlp_wide_independent_uniform_n60000_b128 in 14s; KID@100 = 0.7690
+  trained mnist_unet_independent_uniform_n1000_b128 (612,129 params) in 1010s; final train/test loss 0.1382/0.2994
+  evaluated mnist_unet_independent_uniform_n1000_b128 in 104s; KID@100 = 0.0195
+  trained mnist_mlp_independent_uniform_n1000_b128 (610,880 params) in 38s; final train/test loss 1.0313/1.0493
+  evaluated mnist_mlp_independent_uniform_n1000_b128 in 15s; KID@100 = 0.9412
+  trained mnist_mlp_wide_independent_uniform_n1000_b128 (3,837,712 params) in 80s; final train/test loss 0.6124/0.7108
+  evaluated mnist_mlp_wide_independent_uniform_n1000_b128 in 11s; KID@100 = 0.7684
+  main architecture: unet (KID at NFE 100: {'unet': 0.013622420159268298, 'mlp': 0.9333964198672626, 'mlp_wide': 0.7690065089507874})
+  trained mnist_unet_ot_uniform_n60000_b128 (612,129 params) in 1085s; final train/test loss 0.1222/0.1205
+  evaluated mnist_unet_ot_uniform_n60000_b128 in 110s; KID@100 = 0.0130
+  trained mnist_unet_independent_logit_normal_n60000_b128 (612,129 params) in 1020s; final train/test loss 0.1462/0.1467
+  evaluated mnist_unet_independent_logit_normal_n60000_b128 in 113s; KID@100 = 0.0104
+  trained mnist_unet_independent_uniform_n100_b128 (612,129 params) in 999s; final train/test loss 0.0760/1.7322
+  evaluated mnist_unet_independent_uniform_n100_b128 in 105s; KID@100 = 0.0452
+  trained mnist_unet_independent_uniform_n10000_b128 (612,129 params) in 915s; final train/test loss 0.1758/0.1728
+  evaluated mnist_unet_independent_uniform_n10000_b128 in 91s; KID@100 = 0.0126
+wrote /Users/christopherlawton/msd/prob_dl/probabilistic-dl/HW4/outputs/metrics.json and figures in /Users/christopherlawton/msd/prob_dl/probabilistic-dl/HW4/latex/figs
