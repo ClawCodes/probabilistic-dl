@@ -90,7 +90,71 @@ We draw a fixed training and test set of 1,000 points each.
 \FloatBarrier\section{MNIST}
 % Partner's section.
 
+\subsection{Pairing, Time Sampling, and Sampling Cost}
+% Compare independent pairing with minibatch OT and uniform with logit-normal time sampling.
+% Discuss KID vs. Euler NFE, sampled images, and loss as a function of time.
+
+
+
+
+\begin{itemize}
+  \item At NFE 4, KID is $0.229$ for the baseline and $0.123$ with minibatch OT; at NFE 100 the values are $0.0136$ and $0.0130$. OT mainly improves quality at low sampling cost in this run.
+  \item Logit-normal time sampling gives KID $0.0865$ at NFE 4 and $0.0104$ at NFE 100, compared with $0.229$ and $0.0136$ for uniform sampling. These are single-run comparisons, not evidence of statistical significance.
+  \item The MNIST OT-to-independent squared pairing-distance ratio is about $0.955$ at batch size 128, versus $0.187$ for two moons. Despite this modest shortening in pixel space, OT improves low-NFE KID; distinguish training pairs from learned sampling trajectories.
+  \item The fixed-$t$ loss curves are similar through much of the interval, while logit-normal sampling has higher loss near $t=0.98$. Avoid ranking sample quality by CFM loss across different coupling schemes, whose target distributions differ.
+\end{itemize}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{mnist_kid_vs_nfe.png}
+  \caption{MNIST KID versus sampling cost for pairing and time-sampling choices.}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{mnist_samples_nfe.png}
+  \caption{Generated MNIST samples at different Euler NFE budgets, comparing independent and minibatch OT pairing using the same initial noise.}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.48\linewidth]{mnist_loss_vs_t.png}\hfill
+  \includegraphics[width=0.48\linewidth]{mnist_ot_batch.png}
+  \caption{Left: test CFM loss at fixed times for uniform and logit-normal time sampling. Right: ratio of OT to independent squared pairing distances across minibatch sizes.}
+\end{figure}
+
+\subsection{Training-Set Size and Memorization}
+% Compare 100, 1,000, 10,000, and 60,000 training images with a fixed step budget.
+% Interpret KID, train/test loss, nearest-neighbor distances, and example pairs together.
+\begin{itemize}
+  \item At NFE 100, KID for 100, 1,000, 10,000, and 60,000 examples is approximately $0.0452$, $0.0195$, $0.0126$, and $0.0136$, respectively. Quality does not improve monotonically in this single run.
+  \item With 100 training images, median generated-to-train pixel distance is $0.263$, versus $14.065$ for held-out test images; train/test CFM loss is $0.076/1.732$. Together these are strong evidence of memorization.
+  \item At 1,000 images the pixel-distance medians are $9.42$ versus $11.59$ and train/test losses are $0.138/0.299$, suggesting a smaller but noticeable generalization gap. At 60,000 images the distances are $9.71$ versus $8.69$ and losses are $0.174/0.172$; these diagnostics do not show the same copying pattern.
+  \item The same step budget means smaller sets are revisited more often. The sweep therefore changes both dataset size and exposure per example; it does not isolate their separate effects.
+\end{itemize}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{mnist_memorization_summary.png}
+  \caption{MNIST quality, nearest-neighbor distances, and loss versus training-set size.}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{mnist_memorization_hist.png}
+  \caption{Nearest-training-image distances for generated and held-out images, in pixel and classifier-feature spaces, across training-set sizes.}
+\end{figure}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{mnist_nn_pairs.png}
+  \caption{Generated images and their nearest training images for the smallest and largest training sets.}
+\end{figure}
+
 \section{Limitations and Conclusion}
+
+\begin{itemize}
+  \item The classifier-based KID is specific to this evaluation network and is not directly comparable with standard Inception-based scores. Its subset variability is not uncertainty over independently trained models; the experiments do not establish seed-to-seed robustness.
+  \item KID and nearest-neighbor distances measure different aspects of generation. A low KID alone does not establish novelty; distances depend on the chosen representation and the numerical distance calculation has a small self-distance error.
+  \item Fixed training steps confound dataset size with repeated exposure, and selecting the architecture on the evaluation set can favor that architecture on the same metric. MNIST is a relatively simple image dataset, so the results may not generalize to more complex data.
+  \item Summarize the main findings: OT and logit-normal time sampling improved low-NFE KID in these runs, and the smallest dataset showed clear memorization.
+  \item Relate these findings to the toy experiment: OT reduces low-cost sampling error substantially on two moons as well, but high-NFE toy $W_2$ remains above the finite-sample reference. More solver steps cannot by themselves remove all model error.
+  \item Suggest follow-up experiments with multiple training seeds, separate architecture-selection and final evaluation sets, matched exposure or epoch budgets, and additional datasets or feature metrics.
+\end{itemize}
 
 % \bibliographystyle{plainnat}
 % \bibliography{references}
