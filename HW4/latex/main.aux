@@ -13,15 +13,34 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Training}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Sampling and Evaluation}{2}{}\protected@file@percent }
 \newlabel{sec:eval}{{2.4}{2}{}{subsection.2.4}{}}
+\citation{binkowski2018demystifying}
 \@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Training runs. Each run changes one setting from the baseline (independent pairing, uniform $t$).}}{3}{}\protected@file@percent }
 \newlabel{tab:runs}{{2}{3}{}{table.2}{}}
 \@writefile{toc}{\contentsline {paragraph}{$W_2$ (two moons):}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Straightness:}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{KID (MNIST):}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Memorization (MNIST):}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {3}Two Moons}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Training Loss}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Time Sampling}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Learned Paths and Velocity Field}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Sampling Cost}{3}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {4}MNIST}{3}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Limitations and Conclusion}{3}{}\protected@file@percent }
-\gdef \@abspage@last{3}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Pairing, Time Sampling, and Sampling Cost}{3}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces MNIST KID versus sampling cost for pairing and time-sampling choices.}}{4}{}\protected@file@percent }
+\newlabel{fig:mnist_kid_vs_nfe}{{1}{4}{}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Generated MNIST samples at different Euler NFE budgets, comparing independent and minibatch OT pairing using the same initial noise.}}{4}{}\protected@file@percent }
+\newlabel{fig:mnist_samples_nfe}{{2}{4}{}{figure.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Left: test CFM loss at fixed times for uniform and logit-normal time sampling. Right: ratio of OT to independent squared pairing distances across minibatch sizes.}}{5}{}\protected@file@percent }
+\newlabel{fig:mnist_loss_vs_t}{{3}{5}{}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Training-Set Size and Memorization}{5}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces MNIST quality, nearest-neighbor distances, and loss versus training-set size.}}{5}{}\protected@file@percent }
+\newlabel{fig:mnist_memorization_summary}{{4}{5}{}{figure.4}{}}
+\bibstyle{plainnat}
+\bibdata{references}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Nearest-training-image distances for generated and held-out images, in pixel and classifier-feature spaces, across training-set sizes.}}{6}{}\protected@file@percent }
+\newlabel{fig:mnist_memorization_hist}{{5}{6}{}{figure.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Limitations and Conclusion}{6}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Generated images and their nearest training images for the smallest and largest training sets.}}{7}{}\protected@file@percent }
+\newlabel{fig:mnist_nn_pairs}{{6}{7}{}{figure.6}{}}
+\gdef \@abspage@last{7}
