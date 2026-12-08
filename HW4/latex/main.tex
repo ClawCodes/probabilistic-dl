@@ -1,5 +1,5 @@
 \documentclass[10pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.75in]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -7,6 +7,14 @@
 \usepackage{xcolor}
 \usepackage{placeins}
 \usepackage{amsfonts}
+\usepackage[font=small,labelfont=bf,margin=0.4in,skip=4pt]{caption}
+\usepackage{enumitem}
+\setlist{nosep}
+\usepackage[compact]{titlesec}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\AtBeginDocument{\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
 \graphicspath{{figs/}}
 \newcommand{\verify}[1]{\textcolor{red}{[VERIFY: #1]}}
 \title{HW \#4 - Conditional Flow Matching}
@@ -168,17 +176,89 @@ A nearest-neighbor distance of 0 denotes that a generated image is a copy of a t
 
 \section{Two Moons}
 
+We begin with the two moons dataset, where there is a known distribution and visualization is much more approachable.
+Here we compare 3 separate models: the baseline (independent pairing, uniform $t$), OT pairing, and logit-normal $t$ as noted in Table~\ref{tab:runs}.
+
 \subsection{Training Loss}
-% toy_loss_curves.png
 
-\subsection{Time Sampling}
-% toy_time_sampling.png
+Figure~\ref{fig:toy_loss} shows the CFM loss of each model on the training and test sets throughout training.
+Both curves are computed on fixed sets of 1,000 points with fixed noise.
 
-\subsection{Learned Paths and Velocity Field}
-% toy_trajectories.png, toy_vector_field.png
+We see that all three models converge quickly.
+Most of the loss reduction occurs in the first 2,000 steps, and the loss is nearly flat for the remaining 8,000, suggesting two moons is a simple task for these networks.
+For every model, the train and test curves stay close, so with our given network size we see no sign of overfitting on the 1000 training points.
+The baseline's test loss is slightly lower than its training loss (1.86 vs.\ 1.91); we attribute this relationship as an artifact to the sampled 1000 data points and is not meaningful.
 
-\subsection{Sampling Cost}
-% toy_w2_vs_nfe.png
+The OT model's loss (0.05) is far lower than the baseline (1.91) and the logit-normal model (1.99), but this does not mean OT generates better samples.
+As described in the introduction, the CFM loss has a floor set by how much the target velocities disagree at each point.
+Since OT pairs rarely cross relative to independent pairs, velocities disagree less resulting in a lower floor and therefore lower possible loss.
+The loss curves can therefore only be compared between runs that use the same pairing and time distribution.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.62\linewidth]{toy_loss_curves.png}
+  \caption{Train (solid) and test (dashed) CFM loss for the three two moons models. Loss values are not comparable across pairings: OT's lower loss reflects less ambiguous training targets, not better samples.}
+  \label{fig:toy_loss}
+\end{figure}
+
+
+Figure~\ref{fig:toy_time_sampling} shows the distributions we draw training time $t$ from along with the loss vs t (left panel) and the $W_2$ across NFEs (right panel).
+The baseline and logit-normal models differ only in how $t$ is drawn.
+The center panel of Figure~\ref{fig:toy_time_sampling} shows the two distributions we sample $t$ from uniform normal in blue and logit-normal in green.
+Uniform sampling gives every time equal weight, while logit-normal sampling concentrates training around $t = 0.5$ and rarely trains near 0 or 1.
+
+The left panel shows each model's test loss evaluated at 25 fixed times between 0.02 and 0.98.
+The loss curve reflects the ambiguity of the target at each time.
+Near $t = 0$, $x_t$ is nearly the starting noise point, thus the loss is high.
+The loss increases until $t \approx 0.3$ where we begin to see a steady drop as the data distribution begins to appear.
+We hit our lowest loss at $t \approx 0.9$ and with a slight rise in loss at our final time step.
+The loss curves for baseline and logit-normal are nearly identical at every $t$, so concentrating training on the middle path as with logit-normal did not improve training over uniform.
+
+The right panel shows $w_2$ across NFEs for logit-normal and baseline using different solvers.
+Logit-normal sampling gives a small improvement in $W-2$ over uniform when using Euler (1.60 vs.\ 1.87 at 1 NFE, 0.76 vs.\ 0.99 at 2 NFE), however both models converge near similar $W_2$ near 16 NFE.
+At small budgets the midpoint method provides the lowest $W_2$; baseline at 4 NFE reaches 0.25, compared with 0.52 for Euler.
+From about 16 NFE onward every solver gives the same $W_2$, thus on this problem the solver choice only matters when you sample with small NFE.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{toy_time_sampling.png}
+  \caption{Left: test CFM loss at fixed $t$ for uniform and logit-normal time sampling. Center: the two training distributions of $t$. Right: $W_2$ to the true two moons versus network evaluations, by time distribution and solver; the dash-dot line is the $W_2$ between two independent samples of the true distribution.}
+  \label{fig:toy_time_sampling}
+\end{figure}
+
+Figure~\ref{fig:toy_vector_field} shows the learned velocity field for independent and OT coupling across time steps as the points are moved from noise to data.
+The samples are positions along 100-step Euler paths started from the same noise for both models.
+
+At $t = 0$, independent coupling's vectors point toward the center of the plot.
+This is the best prediction available as at $t = 0$ the input is the noise point alone and the network ends up predicting the average target.
+The OT vectors at $t = 0$ already vary in direction across the plane.
+Under OT pairing each noise point is paired with a nearby data point, so the network can learn which part of the moons each region of the noise is headed towards.
+This difference shapes how the samples move over time.
+Under independent pairing the samples first contract toward center ($t = 0.25$), show only a faint outline at $t = 0.5$, and form the moons by $t = 0.75$.
+Under OT pairing the moon structure is visible by $t = 0.5$.
+Across time, many of the baseline arrows change substantially while OT arrows rotate only slightly.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{toy_vector_field.png}
+  \caption{Learned velocity field $u_\theta(x, t)$ (arrows) and samples $x_t$ (dots) at five times, for independent (top) and OT (bottom) pairing. Both rows start from the same noise.}
+  \label{fig:toy_vector_field}
+\end{figure}
+
+Figure~\ref{fig:toy_w2_nfe} compares the baseline and OT models across solvers and budgets.
+Since the OT paths are nearly straight, a single Euler step already gives $W_2 = 0.26$, while baseline gives 1.87.
+The baseline needs 4 evaluations with the midpoint method to match OT's single Euler step.
+Higher-order solvers barely help the OT model, at each budget its three solvers agree to within 0.01.
+Here the pairing is much more impactful than the solver.
+With enough evaluations, both models converge to $W_2 \approx 0.20$, thus OT is more efficient than baseline, but does not produce better results given unlimited budget.
+
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=.6\linewidth]{toy_w2_vs_nfe.png}
+  \caption{$W_2$ to the true two moons versus network evaluations, by pairing and solver. The baseline curves are the same as in Figure~\ref{fig:toy_time_sampling}. The dash-dot line is the $W_2$ between two independent samples of the true distribution.}
+  \label{fig:toy_w2_nfe}
+\end{figure}
 
 \FloatBarrier\section{MNIST}
 % Partner's section.
@@ -204,7 +284,7 @@ We cannot conclude evidence of statistical significance without multiple runs an
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.9\linewidth]{mnist_kid_vs_nfe.png}
+  \includegraphics[width=0.7\linewidth]{mnist_kid_vs_nfe.png}
   \caption{MNIST KID versus sampling cost for pairing and time-sampling choices.}\label{fig:mnist_kid_vs_nfe}
 \end{figure}
 
