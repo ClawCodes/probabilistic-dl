@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.3.8)  7 DEC 2026 20:39
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2025.3.8)  7 DEC 2026 22:23
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -365,76 +365,90 @@ al/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc}]
 <figs/toy_loss_curves.png, id=26, 586.47105pt x 254.02905pt>
 File: figs/toy_loss_curves.png Graphic file (type png)
 <use figs/toy_loss_curves.png>
-Package pdftex.def Info: figs/toy_loss_curves.png  used on input line 199.
+Package pdftex.def Info: figs/toy_loss_curves.png  used on input line 187.
 (pdftex.def)             Requested size: 313.64932pt x 135.85573pt.
-<figs/toy_time_sampling.png, id=28, 983.95605pt x 254.02905pt>
-File: figs/toy_time_sampling.png Graphic file (type png)
-<use figs/toy_time_sampling.png>
-Package pdftex.def Info: figs/toy_time_sampling.png  used on input line 224.
-(pdftex.def)             Requested size: 505.89pt x 130.6074pt.
 
 
 [3 <./figs/toy_loss_curves.png>]
+<figs/toy_time_sampling.png, id=32, 983.95605pt x 254.02905pt>
+File: figs/toy_time_sampling.png Graphic file (type png)
+<use figs/toy_time_sampling.png>
+Package pdftex.def Info: figs/toy_time_sampling.png  used on input line 212.
+(pdftex.def)             Requested size: 505.89pt x 130.6074pt.
 <figs/toy_vector_field.png, id=33, 943.8462pt x 415.5525pt>
 File: figs/toy_vector_field.png Graphic file (type png)
 <use figs/toy_vector_field.png>
-Package pdftex.def Info: figs/toy_vector_field.png  used on input line 243.
+Package pdftex.def Info: figs/toy_vector_field.png  used on input line 232.
 (pdftex.def)             Requested size: 505.89pt x 222.72737pt.
-<figs/toy_w2_vs_nfe.png, id=34, 470.83905pt x 268.48305pt>
-File: figs/toy_w2_vs_nfe.png Graphic file (type png)
-<use figs/toy_w2_vs_nfe.png>
-Package pdftex.def Info: figs/toy_w2_vs_nfe.png  used on input line 258.
-(pdftex.def)             Requested size: 303.53708pt x 173.09033pt.
 
 
 [4 <./figs/toy_time_sampling.png> <./figs/toy_vector_field.png>]
+<figs/toy_w2_vs_nfe.png, id=41, 470.83905pt x 268.48305pt>
+File: figs/toy_w2_vs_nfe.png Graphic file (type png)
+<use figs/toy_w2_vs_nfe.png>
+Package pdftex.def Info: figs/toy_w2_vs_nfe.png  used on input line 248.
+(pdftex.def)             Requested size: 303.53708pt x 173.09033pt.
 <figs/mnist_kid_vs_nfe.png, id=42, 731.01105pt x 268.48305pt>
 File: figs/mnist_kid_vs_nfe.png Graphic file (type png)
 <use figs/mnist_kid_vs_nfe.png>
-Package pdftex.def Info: figs/mnist_kid_vs_nfe.png  used on input line 287.
+Package pdftex.def Info: figs/mnist_kid_vs_nfe.png  used on input line 278.
 (pdftex.def)             Requested size: 354.12144pt x 130.05843pt.
 <figs/mnist_samples_nfe.png, id=43, 803.28105pt x 351.59355pt>
 File: figs/mnist_samples_nfe.png Graphic file (type png)
 <use figs/mnist_samples_nfe.png>
-Package pdftex.def Info: figs/mnist_samples_nfe.png  used on input line 293.
+Package pdftex.def Info: figs/mnist_samples_nfe.png  used on input line 284.
 (pdftex.def)             Requested size: 505.89pt x 221.43pt.
-<figs/mnist_loss_vs_t.png, id=44, 369.66106pt x 239.57504pt>
-File: figs/mnist_loss_vs_t.png Graphic file (type png)
-<use figs/mnist_loss_vs_t.png>
-Package pdftex.def Info: figs/mnist_loss_vs_t.png  used on input line 310.
-(pdftex.def)             Requested size: 242.82503pt x 157.37425pt.
-<figs/mnist_ot_batch.png, id=45, 369.66106pt x 239.57504pt>
-File: figs/mnist_ot_batch.png Graphic file (type png)
-<use figs/mnist_ot_batch.png>
-Package pdftex.def Info: figs/mnist_ot_batch.png  used on input line 311.
-(pdftex.def)             Requested size: 242.82503pt x 157.37425pt.
 
 
 [5 <./figs/toy_w2_vs_nfe.png> <./figs/mnist_kid_vs_nfe.png>]
-
-[6 <./figs/mnist_samples_nfe.png> <./figs/mnist_loss_vs_t.png> <./figs/mnist_ot
-_batch.png>]
-<figs/mnist_memorization_summary.png, id=57, 983.95605pt x 254.02905pt>
+<figs/mnist_loss_vs_t.png, id=49, 369.66106pt x 239.57504pt>
+File: figs/mnist_loss_vs_t.png Graphic file (type png)
+<use figs/mnist_loss_vs_t.png>
+Package pdftex.def Info: figs/mnist_loss_vs_t.png  used on input line 302.
+(pdftex.def)             Requested size: 242.82503pt x 157.37425pt.
+<figs/mnist_ot_batch.png, id=50, 369.66106pt x 239.57504pt>
+File: figs/mnist_ot_batch.png Graphic file (type png)
+<use figs/mnist_ot_batch.png>
+Package pdftex.def Info: figs/mnist_ot_batch.png  used on input line 303.
+(pdftex.def)             Requested size: 242.82503pt x 157.37425pt.
+<figs/mnist_memorization_summary.png, id=51, 983.95605pt x 254.02905pt>
 File: figs/mnist_memorization_summary.png Graphic file (type png)
 <use figs/mnist_memorization_summary.png>
 Package pdftex.def Info: figs/mnist_memorization_summary.png  used on input lin
-e 326.
+e 318.
 (pdftex.def)             Requested size: 505.89pt x 130.6074pt.
+
+
+[6 <./figs/mnist_samples_nfe.png> <./figs/mnist_loss_vs_t.png> <./figs/mnist_ot
+_batch.png>]
 <figs/mnist_memorization_hist.png, id=58, 875.55106pt x 384.11505pt>
 File: figs/mnist_memorization_hist.png Graphic file (type png)
 <use figs/mnist_memorization_hist.png>
 Package pdftex.def Info: figs/mnist_memorization_hist.png  used on input line 3
-44.
+36.
 (pdftex.def)             Requested size: 505.89pt x 221.94287pt.
 <figs/mnist_nn_pairs.png, id=59, 586.47105pt x 287.6346pt>
 File: figs/mnist_nn_pairs.png Graphic file (type png)
 <use figs/mnist_nn_pairs.png>
-Package pdftex.def Info: figs/mnist_nn_pairs.png  used on input line 354.
+Package pdftex.def Info: figs/mnist_nn_pairs.png  used on input line 346.
 (pdftex.def)             Requested size: 505.89pt x 248.11142pt.
 
 
 [7 <./figs/mnist_memorization_summary.png> <./figs/mnist_memorization_hist.png>
-] (./main.bbl)
+] (./main.bbl
+Underfull \hbox (badness 1931) in paragraph at lines 18--22
+[]\OT1/cmr/m/n/10 Yaron Lip-man, Ricky T. Q. Chen, Heli Ben-Hamu, Max-i-m-il-ia
+n Nickel, and Matt Le.  Flow match-
+ []
+
+
+Underfull \hbox (badness 1796) in paragraph at lines 18--22
+\OT1/cmr/m/n/10 ing for gen-er-a-tive mod-el-ing.  In \OT1/cmr/m/it/10 In-ter-n
+a-tional Con-fer-ence on Learn-ing Rep-re-sen-ta-tions\OT1/cmr/m/n/10 , 2023.  
+URL
+ []
+
+)
 
 [8 <./figs/mnist_nn_pairs.png>] (./main.aux)
  ***********
@@ -443,10 +457,10 @@ L3 programming layer <2025-01-18>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 6276 strings out of 473190
- 103453 string characters out of 5715801
- 520316 words of memory out of 5000000
- 29445 multiletter control sequences out of 15000+600000
+ 6278 strings out of 473190
+ 103501 string characters out of 5715801
+ 520359 words of memory out of 5000000
+ 29447 multiletter control sequences out of 15000+600000
  569402 words of font info for 77 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  59i,9n,67p,443b,408s stack positions out of 10000i,1000n,20000p,200000b,200000s
@@ -471,7 +485,7 @@ dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2025/texmf-d
 ist/fonts/type1/public/amsfonts/cm/cmtt10.pfb></usr/local/texlive/2025/texmf-di
 st/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/local/texlive/2025/texm
 f-dist/fonts/type1/public/cm-super/sfrm1000.pfb>
-Output written on main.pdf (8 pages, 1817318 bytes).
+Output written on main.pdf (8 pages, 1818371 bytes).
 PDF statistics:
  160 PDF objects out of 1000 (max. 8388607)
  85 compressed objects within 1 object stream

@@ -1,13 +1,13 @@
 # Fdb version 4
-["bibtex main"] 1796698858.54969 "main.aux" "main.bbl" "main" 1796698944.48959 0
+["bibtex main"] 1796706440.40497 "main.aux" "main.bbl" "main" 1796707288.57732 0
   "./references.bib" 1796688493.66162 1725 b6ab8b4298982e003c8c82ed9d7214eb ""
   "/usr/local/texlive/2025/texmf-dist/bibtex/bst/natbib/plainnat.bst" 1233624470 26816 ffe5423d2019860bad9f54bc402fac15 ""
-  "main.aux" 1796698944.30113 6308 e108b229bcd00e94a266c055b1caf75f "pdflatex"
+  "main.aux" 1796707288.38581 6249 101cd899e5bea0b2293d67298e914b93 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["pdflatex"] 1796698942.59337 "main.tex" "main.pdf" "main" 1796698944.48966 0
+["pdflatex"] 1796707286.67883 "main.tex" "main.pdf" "main" 1796707288.57742 0
   "/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/cm-super/cm-super-ts1.enc" 1136849721 2900 1537cc8184ad1792082cd229ecc269f4 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1136768653 1536 e07581a4bb3136ece9eeb4c3ffab8233 ""
@@ -115,9 +115,9 @@
   "figs/toy_time_sampling.png" 1796152109.20001 181527 d2d903f4ce37ded68d37100e1833597d ""
   "figs/toy_vector_field.png" 1796152108.85787 845418 212e76a09b7237be3e4c815b52f755cb ""
   "figs/toy_w2_vs_nfe.png" 1796152108.9563 68041 32fd67f44f6b0ea99cb299fa79379a6d ""
-  "main.aux" 1796698944.30113 6308 e108b229bcd00e94a266c055b1caf75f "pdflatex"
-  "main.bbl" 1796698858.6171 643 48044fd6de32749fd08871a233bb40f1 "bibtex main"
-  "main.tex" 1796698941.83251 25666 4ca70b010b5106e943f2d7c146011613 ""
+  "main.aux" 1796707288.38581 6249 101cd899e5bea0b2293d67298e914b93 "pdflatex"
+  "main.bbl" 1796706440.46957 992 2151f6e03aa2a1004bbc0174e1eb5e4c "bibtex main"
+  "main.tex" 1796707286.60407 26450 281713e9edfe17d9f151c57999e844ec ""
   (generated)
   "main.aux"
   "main.log"
