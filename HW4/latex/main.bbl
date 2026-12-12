@@ -1,38 +1,23 @@
-\begin{thebibliography}{5}
+\begin{thebibliography}{2}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
   \providecommand{\doi}[1]{doi: #1}\else
   \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
 
-\bibitem[Bi{\'n}kowski et~al.(2018)Bi{\'n}kowski, Sutherland, Arbel, and Gretton]{binkowski2018demystifying}
-Miko{\l}aj Bi{\'n}kowski, Dougal~J. Sutherland, Michael Arbel, and Arthur Gretton.
+\bibitem[Bi{\'n}kowski et~al.(2018)Bi{\'n}kowski, Sutherland, Arbel, and
+  Gretton]{binkowski2018demystifying}
+Miko{\l}aj Bi{\'n}kowski, Dougal~J. Sutherland, Michael Arbel, and Arthur
+  Gretton.
 \newblock Demystifying {MMD} {GANs}.
 \newblock In \emph{International Conference on Learning Representations}, 2018.
 \newblock URL \url{https://arxiv.org/abs/1801.01401}.
 
-\bibitem[Hermans(2026)]{hermans2026lecture}
-Tucker Hermans.
-\newblock Probabilistic deep learning: Day 21 lecture notes.
-\newblock University of Utah, course lecture notes, 2026.
-\newblock Fall 2026.
-
-\bibitem[LeCun et~al.(1998)LeCun, Bottou, Bengio, and Haffner]{lecun1998gradient}
-Yann LeCun, L{\'e}on Bottou, Yoshua Bengio, and Patrick Haffner.
-\newblock Gradient-based learning applied to document recognition.
-\newblock \emph{Proceedings of the IEEE}, 86\penalty0 (11):\penalty0 2278--2324, 1998.
-\newblock \doi{10.1109/5.726791}.
-
-\bibitem[Lipman et~al.(2023)Lipman, Chen, Ben-Hamu, Nickel, and Le]{lipman2023flow}
+\bibitem[Lipman et~al.(2023)Lipman, Chen, Ben-Hamu, Nickel, and
+  Le]{lipman2023flow}
 Yaron Lipman, Ricky T.~Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le.
 \newblock Flow matching for generative modeling.
 \newblock In \emph{International Conference on Learning Representations}, 2023.
 \newblock URL \url{https://arxiv.org/abs/2210.02747}.
-
-\bibitem[Pooladian et~al.(2023)Pooladian, Ben-Hamu, Domingo-Enrich, Amos, Lipman, and Chen]{pooladian2023multisample}
-Aram-Alexandre Pooladian, Heli Ben-Hamu, Carles Domingo-Enrich, Brandon Amos, Yaron Lipman, and Ricky T.~Q. Chen.
-\newblock Multisample flow matching: Straightening flows with minibatch couplings.
-\newblock In \emph{Proceedings of the 40th International Conference on Machine Learning}, volume 202 of \emph{Proceedings of Machine Learning Research}, pages 28100--28127, 2023.
-\newblock URL \url{https://proceedings.mlr.press/v202/pooladian23a.html}.
 
 \end{thebibliography}
