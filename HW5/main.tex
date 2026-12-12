@@ -14,38 +14,48 @@
 
 \section{Application and System Design}
 \begin{itemize}
-  \item \textbf{Domain:} An insurer uses the system to assist human reviewers with prior authorization requests for medical treatment.
-  \item \textbf{Inputs:} Selected request information, such as diagnosis, proposed treatment, prior treatments, and the applicable coverage criteria.
-  \item \textbf{Probabilistic model:} A deep ensemble of separately trained neural-network classifiers estimates the probability that a request meets the insurer's coverage criteria. Average the classifiers' probabilities; their disagreement provides an additional indicator of uncertainty.
-  \item \textbf{Deployment:} Show the estimate and relevant request information to a human reviewer, who makes the final decision. Explain how training labels are obtained and distinguish past approval decisions from whether a request actually satisfies current criteria.
+  \item \textbf{Domain:} An insurer uses the system to triage prior authorization requests for medical treatment. The system can approve a request automatically or send it to a human reviewer; it never denies a request on its own.
+  \item \textbf{Inputs:} Patient records, the insurer's coverage criteria, and peer-reviewed articles are indexed in a vector database.
+  \item \textbf{Retrieval-augmented generation (RAG):} For each coverage criterion, a retriever pulls the relevant patient records, articles, and criterion text. An LLM generator answers whether the criterion is met and cites evidence from the patient records and articles.
+  \item \textbf{Probabilistic model:} A deep ensemble of $M$ separately trained classifiers checks each generated answer. Each member reads an embedding of (criterion, retrieved evidence, generated answer) and outputs $p_m$, the probability that the answer is correct and supported by its cited evidence.
+  \begin{itemize}
+    \item Ensemble probability: $\bar{p} = \frac{1}{M}\sum_m p_m$.
+    \item Disagreement: mutual information, $\mathrm{MI} = H(\bar{p}) - \frac{1}{M}\sum_m H(p_m)$, where $H$ is binary entropy. A low $\bar{p}$ with low MI indicates ambiguous evidence (aleatoric uncertainty); high MI indicates an unfamiliar case, such as a new treatment or changed policy (epistemic uncertainty).
+  \end{itemize}
+  \item \textbf{Decision rule:} A criterion passes if $\bar{p} \ge \tau_p$, $\mathrm{MI} \le \tau_{\mathrm{MI}}$, and the answer says the criterion is met. A request is approved automatically only if every criterion passes; all other requests, including confident ``not met'' answers, go to a human reviewer with the flagged criteria highlighted. Set thresholds on a held-out calibration set to cap the error rate among automatic approvals (e.g., with conformal risk control).
+  \item \textbf{Training and feedback:} Members are trained with binary cross-entropy on reviewer audits of generated answers. Reviewer decisions and appeal outcomes become new labels. The label is whether an answer is correct and supported, not whether the request was approved in the past.
 \end{itemize}
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.65\linewidth]{ethics.drawio.png}
-  \caption{Existing diagram of the proposed prior authorization system.}
+  \includegraphics[width=0.85\linewidth]{system_design.png}
+  \caption{Proposed prior authorization system. For each criterion, the deep ensemble outputs the mean probability $\bar{p}$ that the generated answer is correct and supported, and the mutual information (MI) between members. Requests are approved automatically only when every criterion is confidently met; otherwise they go to a human reviewer.}
   \label{fig:system}
 \end{figure}
 
+
 \section{Effects of Poor Calibration}
 \begin{itemize}
-  \item Define calibration with an example: among requests assigned 80\% probability, roughly 80\% should meet the stated criteria.
-  \item Discuss how overconfidence can lead reviewers to trust incorrect recommendations, while underconfidence can reduce usefulness or delay review.
-  \item Consider differences across patient groups and changes in coverage policies over time.
+  \item Define calibration with an example: among generated answers assigned $\bar{p} = 0.8$, roughly 80\% should be correct and supported. Measure it with reliability diagrams, expected calibration error, NLL, and Brier score; correct it with temperature scaling.
+  \item Overconfidence: incorrect answers pass the thresholds and requests are approved automatically without review. Confident but wrong ``not met'' answers can also anchor reviewers toward denial.
+  \item Underconfidence: more requests go to human review, increasing workload and delaying care.
+  \item Limitation of the shared input: every member sees the same embedding, so if the generator is confidently wrong in a way the embedding does not reveal, all members agree and MI stays low.
+  \item Calibration can drift: changes to coverage policy, new treatments, or updates to the generator or embedding model change the input distribution. Consider differences across patient groups and the need for ongoing monitoring.
 \end{itemize}
 
 \section{Deterministic versus Probabilistic Models}
 \begin{itemize}
-  \item Compare the ensemble with a single classifier that outputs only a yes/no recommendation.
-  \item Explain how a probability and disagreement among ensemble members can convey uncertainty. A deterministic system can also use rules to flag requests for review.
+  \item Compare the ensemble with a single classifier that outputs only a correct/incorrect label for each generated answer.
+  \item Without a probability, the system has no principled way to decide which requests need review: it must either trust every answer or send everything to a human. Rules (e.g., missing records) can still flag some requests.
+  \item A single model cannot separate ambiguous evidence from unfamiliar cases; the ensemble's $\bar{p}$ and MI can.
   \item Discuss the trade-off between a simpler output and the risk of hiding uncertainty.
 \end{itemize}
 
 \section{Communicating Uncertainty}
 \begin{itemize}
-  \item Explain how the probability and model disagreement might help reviewers interpret a recommendation.
-  \item Discuss whether and how the decision and its uncertainty should be explained to patients and clinicians.
-  \item Consider how numerical confidence could be misunderstood or encourage excessive trust.
+  \item Reviewers see which criteria were flagged and why (ambiguous evidence vs.\ members disagreeing), along with the cited evidence they can verify.
+  \item Discuss whether and how the decision and its uncertainty should be explained to patients and clinicians, e.g., a denial should cite the unmet criteria and evidence rather than a model score.
+  \item Consider how numerical confidence could be misunderstood or encourage excessive trust (automation bias), especially when reviewers face time pressure.
 \end{itemize}
 
 \section{Other Ethical Concerns}
@@ -53,6 +63,9 @@
   \item \textbf{Bias:} Historical decisions and underrepresented patient groups may produce uneven errors.
   \item \textbf{Privacy:} Patient records contain sensitive health information.
   \item \textbf{Accountability:} Identify who is responsible for decisions, explanations, and appeals.
+  \item \textbf{Generated evidence:} The LLM may cite evidence that does not exist or misstate what a record says.
+  \item \textbf{Incentives:} The insurer chooses the thresholds, which trade review cost against error rates, so they are a value judgment rather than a purely technical setting.
+  \item \textbf{Feedback loop:} Decisions influenced by the system become future training labels, which can reinforce its existing errors.
 \end{itemize}
 
 % The completed report should be submitted as a PDF of at least three pages.
