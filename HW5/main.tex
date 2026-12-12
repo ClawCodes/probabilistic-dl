@@ -44,29 +44,59 @@
 \end{itemize}
 
 \section{Deterministic versus Probabilistic Models}
-\begin{itemize}
-  \item Compare the ensemble with a single classifier that outputs only a correct/incorrect label for each generated answer.
-  \item Without a probability, the system has no principled way to decide which requests need review: it must either trust every answer or send everything to a human. Rules (e.g., missing records) can still flag some requests.
-  \item A single model cannot separate ambiguous evidence from unfamiliar cases; the ensemble's $\bar{p}$ and MI can.
-  \item Discuss the trade-off between a simpler output and the risk of hiding uncertainty.
-\end{itemize}
+A deterministic classifier that outputs only a correct or incorrect label would give the insurer a simpler decision for each generated answer, and would certainly be faster to compute.
+However, that label would not show whether the classifier was highly confident or whether the answer was difficult to evaluate. 
+If the system treated every correct label alike, it could automatically approve an authorization even when the evidence was borderline, and the insurer would have no way to know.
+
+Our ensemble provides additional information by averaging the probabilities assigned by its members and measuring their disagreement. 
+A low average probability suggests that an answer may be unsupported, while high disagreement means that the classifiers differ in their assessments. 
+Either can cause the request to be sent to a human reviewer, see Figure~\ref{fig:system}.
+
+This is not a model that we have implemented. And, in fact, a deterministic model could be endowed with the ability to compute similar probabilities.
+For example, a single deterministic neural network can also output probabilities and use thresholds to send cases for human review.
+An ensemble's distinctive contribution is the ability to examine disagreement across separately trained models. 
+Even then, agreement is not proof of correctness: all members may make the same mistake, especially because they receive the same evidence and embedding.
+Basically, the deterministic vs probabilistic distinction is not clear in all cases, but the ensemble's disagreement measure is a useful tool to provide information about uncertainty. 
 
 \section{Communicating Uncertainty}
-\begin{itemize}
-  \item Reviewers see which criteria were flagged and why (ambiguous evidence vs.\ members disagreeing), along with the cited evidence they can verify.
-  \item Discuss whether and how the decision and its uncertainty should be explained to patients and clinicians, e.g., a denial should cite the unmet criteria and evidence rather than a model score.
-  \item Consider how numerical confidence could be misunderstood or encourage excessive trust (automation bias), especially when reviewers face time pressure.
-\end{itemize}
+For human reviewers, the system could display each criterion's answer alongside its cited evidence, the ensemble's average probability, and whether disagreement among members contributed to the request being flagged. 
+This could help reviewers identify which criteria exactly require attention.
+
+The probability must be described carefully: it estimates whether a particular generated answer is correct and supported by its cited evidence. 
+It is not a probability that the treatment is medically necessary, nor is it necessarily the probability that the entire request should be approved. 
+A high score could also lead to reviewers accepting an answer without checking the source, particularly when they are under time pressure, which is certainly an ethical concern.
+The interface should therefore make the evidence easy to inspect and make clear that the score does not guarantee correctness.
+
+Patients and clinicians may benefit more from an explanation of the decision than from an internal model score. 
+For example, a decision notice could identify which coverage criterion was unmet or which documentation was missing, cite the relevant information, and explain how to request human review or appeal. 
+
 
 \section{Other Ethical Concerns}
-\begin{itemize}
-  \item \textbf{Bias:} Historical decisions and underrepresented patient groups may produce uneven errors.
-  \item \textbf{Privacy:} Patient records contain sensitive health information.
-  \item \textbf{Accountability:} Identify who is responsible for decisions, explanations, and appeals.
-  \item \textbf{Generated evidence:} The LLM may cite evidence that does not exist or misstate what a record says.
-  \item \textbf{Incentives:} The insurer chooses the thresholds, which trade review cost against error rates, so they are a value judgment rather than a purely technical setting.
-  \item \textbf{Feedback loop:} Decisions influenced by the system become future training labels, which can reinforce its existing errors.
-\end{itemize}
+
+\textbf{Bias and unequal delays.} 
+The ensemble's performance depends on the examples and reviewer labels used to train it. 
+If some conditions or patient groups are underrepresented, the system may be less reliable for their requests. 
+Even though the system never automatically denies a request, it could send some groups to human review more often, creating unequal delays for them.
+This could lead to disparities in the quality of care and access to treatment. 
+Evaluating error rates and review rates across groups would help identify these differences, although good overall calibration alone would not establish fairness.
+This is of course a broader issue in machine learning, and the insurer should consider whether the training data and labels reflect its own coverage policies and ethical standards.
+
+\textbf{Evidence and privacy.} 
+The LLM may misstate a patient record, cite an irrelevant passage, or generate an unsupported claim (various forms of hallucination). 
+The ensemble could fail to catch such an error, particularly if all members rely on the same incomplete or misleading input. 
+Independent checks of cited evidence and audits of automatically approved requests would help reveal failures. 
+The system also processes sensitive health information, so access to records, the retrieval database, and the model's prompts and outputs should be restricted and monitored.
+
+\textbf{Incentives and accountability.} 
+The insurer chooses the thresholds that determine which requests are approved automatically and which go to review. 
+Those choices affect administrative costs (delayed care can lead to increased costs down the line), error rates, and how long patients wait; they are therefore ethical and organizational decisions as well as technical ones. 
+The insurer should remain accountable for system-assisted decisions, provide a clear route for human review and appeal, and ensure reviewers have enough time to examine flagged cases. 
+
+
+\textbf{Feedback loops.}
+If reviewers rely heavily on the system, their decisions may reflect its mistakes. 
+Unfortunately, using those decisions as future training labels could then reinforce the same errors. 
+Periodic independent audits—including a sample of automatically approved requests—could provide a check on the labels and help detect problems before they become embedded in later versions.
 
 % The completed report should be submitted as a PDF of at least three pages.
 \end{document}
