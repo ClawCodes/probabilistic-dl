@@ -12,19 +12,73 @@
 \begin{document}
 \maketitle
 
+\section{Introduction}
+
+Before an insurer will pay for certain treatments, such as advanced imaging, specialty drugs, or elective surgery, the treating provider must obtain prior authorization.
+Prior authorization is a process in which the treating provider will answer a set of insurer criteria that the patient must fulfill in order for insurance to cover the cost of care.
+The treating provider must provide evidence from the patient's medical record and/or peer-reviewed articles which support their answer to the criteria.
+Today this process is largely performed through manual review.
+A reviewer reads the patient's clinical records, compares them against each criterion, and consults medical literature when the criteria requires evidence of treatment effectiveness.
+The process is slow and expensive and delays in authorization can also delay a patient's care.
+Automating the prior authorization process would be benefit providers and patients as the providers will spend less time on filling out paper work, allowing them to spend more time focusing on patients, and the patient will be approved for care almost instantly.
+However, the criteria is complicated, medical records are messy and non-standard, and incentives are misaligned.
+This raises the question of if a model can be trusted to make these decisions and what considerations need to be made to ensure the best outcomes for the patient, provider, and insurer.
+
 \section{Application and System Design}
-\begin{itemize}
-  \item \textbf{Domain:} An insurer uses the system to triage prior authorization requests for medical treatment. The system can approve a request automatically or send it to a human reviewer; it never denies a request on its own.
-  \item \textbf{Inputs:} Patient records, the insurer's coverage criteria, and peer-reviewed articles are indexed in a vector database.
-  \item \textbf{Retrieval-augmented generation (RAG):} For each coverage criterion, a retriever pulls the relevant patient records, articles, and criterion text. An LLM generator answers whether the criterion is met and cites evidence from the patient records and articles.
-  \item \textbf{Probabilistic model:} A deep ensemble of $M$ separately trained classifiers checks each generated answer. Each member reads an embedding of (criterion, retrieved evidence, generated answer) and outputs $p_m$, the probability that the answer is correct and supported by its cited evidence.
-  \begin{itemize}
-    \item Ensemble probability: $\bar{p} = \frac{1}{M}\sum_m p_m$.
-    \item Disagreement: mutual information, $\mathrm{MI} = H(\bar{p}) - \frac{1}{M}\sum_m H(p_m)$, where $H$ is binary entropy. A low $\bar{p}$ with low MI indicates ambiguous evidence (aleatoric uncertainty); high MI indicates an unfamiliar case, such as a new treatment or changed policy (epistemic uncertainty).
-  \end{itemize}
-  \item \textbf{Decision rule:} A criterion passes if $\bar{p} \ge \tau_p$, $\mathrm{MI} \le \tau_{\mathrm{MI}}$, and the answer says the criterion is met. A request is approved automatically only if every criterion passes; all other requests, including confident ``not met'' answers, go to a human reviewer with the flagged criteria highlighted. Set thresholds on a held-out calibration set to cap the error rate among automatic approvals (e.g., with conformal risk control).
-  \item \textbf{Training and feedback:} Members are trained with binary cross-entropy on reviewer audits of generated answers. Reviewer decisions and appeal outcomes become new labels. The label is whether an answer is correct and supported, not whether the request was approved in the past.
-\end{itemize}
+
+Figure~\ref{fig:system} shows our system for automating the prior authorization process.
+We use a Retrival Augmented Generation (RAG) patten in which the patient's health records and peer reviewed articles are chunked, embedded, and stored in a vector database.
+The Retriever then iterates over each of the insurer's criteria, fetches the most similar patient records and peer-reviewed articles, and forwards the criterion along with the relevant records and articles to an LLM.
+The LLM is asked to review the provided records and articles and provide a response to the criterion along with snippets of evidence supporting any claims made within the response.
+We then embed the LLM's response, supporting evidence included, along with the criterion and pass the embedding to our primary gate in the system, a probabilistic deep ensemble.
+Since the generator's answers cannot be acted on directly, as an LLM can produce fluent, confident answers that misreads a record or cites a passage that does not support a claim, and its own token probabilities are not a reliable measure of whether the answer is correct.
+We add the deep ensemble to provide an estimate of whether the generated answer is correct and supported by the cited evidence.
+
+Consider a criterion $c_k$ and the embedding of the criterion and generated answer, $z_k$.
+The deep ensemble of $M$ classifiers takes the embedding as input.
+Each member $f_m$ is an MLP trained on the same labeled data but from different random initializations and data ordering, and each outputs
+
+\[
+  p_{m,k} = f_m(z_k)
+  \approx P(\text{answer to } c_k \text{ is correct and supported}
+  \mid z_k).
+\]
+Members are trained with binary cross-entropy on labels from clinical reviewers, who mark each generated answer as correct and supported ($y=1$) or not ($y=0$).
+
+The ensemble combines its members in two ways. The ensemble probability is the average,
+\[
+  \bar{p}_k = \frac{1}{M}\sum_{m=1}^{M} p_{m,k},
+\]
+and the disagreement between members is measured by the mutual information
+\[
+  \mathrm{MI}_k = H(\bar{p}_k) - \frac{1}{M}\sum_{m=1}^{M} H(p_{m,k}),
+  \qquad H(p) = -p\log p - (1-p)\log(1-p).
+\]
+The first term is the total uncertainty of the averaged prediction, and the second is the average uncertainty of the individual members.
+The two measures provide different insights.
+If every member predicts $0.5$, then $\bar{p}_k = 0.5$ but $\mathrm{MI}_k \approx 0$ then the members agree that the evidence is ambiguous which is aleatoric uncertainty.
+If half the members predict $0.95$ and the other half predict $0.05$, $\bar{p}_k$ is again $0.5$ but $\mathrm{MI}_k$ is high, suggesting we encountered an input not like the training data, such as a new treatment or policy.
+This provides insight into the epistemic uncertainty.
+
+A criterion passes when the ensemble is confident that the generated
+answer is correct, the members agree, and the answer says the criterion is
+met:
+\[
+  \text{pass}_k \iff \bar{p}_k \ge \tau_p
+  \;\text{ and }\; \mathrm{MI}_k \le \tau_{\mathrm{MI}}
+  \;\text{ and the answer is ``met.''}
+\]
+A request is approved automatically only if every criterion passes.
+If the criterion fails, then the request is sent to a human reviewer for review.
+The thresholds $\tau_p$ and $\tau_{\mathrm{MI}}$ are chosen on a held-out
+calibration set so that the error rate among automatic approvals stays
+below a target level $\alpha$, for example $1\%$.
+
+The reviewer who receives the uncertain request reviews the criterion's generated answer and cited passages along with the ensembles averaged probability $\bar{p}_k$.
+The reviewer makes the final decision, which the patient or provider can appeal.
+The reviewer's judgments of the generated answers, along with the outcomes of
+appeals, become new training labels, and the ensemble is periodically
+retrained and recalibrated.
 
 \begin{figure}[htbp]
   \centering
