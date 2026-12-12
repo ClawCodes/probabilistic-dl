@@ -1,234 +1,59 @@
 \documentclass[10pt]{article}
-\usepackage[margin=0.75in]{geometry}
-\usepackage{graphicx}
-\usepackage{booktabs}
+\usepackage[margin=1in]{geometry}
 \usepackage{amsmath}
-\usepackage{amsfonts}
-\usepackage{natbib}
-\usepackage{xcolor}
-\usepackage{placeins}
-\usepackage[font=small,labelfont=bf,margin=0.4in,skip=4pt]{caption}
+\usepackage{graphicx}
 \usepackage{enumitem}
 \setlist{nosep}
-\usepackage[compact]{titlesec}
-\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
-\setlength{\floatsep}{6pt plus 2pt minus 2pt}
-\setlength{\intextsep}{6pt plus 2pt minus 2pt}
-\AtBeginDocument{\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}}
-\graphicspath{{./}{figs/}}
-\newcommand{\verify}[1]{\textcolor{red}{[VERIFY: #1]}}
-\newcommand{\todo}[1]{\textcolor{blue}{[TODO: #1]}}
 
-\title{HW \#5 - Ethical Implications of Probabilistic Deep Learning\\in Automated Prior Authorization}
+\title{HW \#5 -- Ethical Implications of Probabilistic Deep Learning\\in Prior Authorization}
 \author{Nicole Lacey \and Christopher Lawton}
 \date{\today}
 
 \begin{document}
 \maketitle
 
-% =====================================================================
-% Target length: >= 3 pages. Rough budget:
-%   Sec 1 Intro            ~0.33 page
-%   Sec 2 System design    ~1.25 pages (incl. figure)
-%   Sec 3 Calibration      ~0.5 page
-%   Sec 4 Deterministic    ~0.4 page
-%   Sec 5 Communication    ~0.4 page
-%   Sec 6 Other ethics     ~0.5 page
-%   Sec 7 Conclusion       ~0.2 page
-% =====================================================================
-
-\section{Introduction}
-\label{sec:intro}
-
-% Goal: motivate the domain in one paragraph, state the system and its
-% scope in a second, and preview the analysis in a third.
-
-\todo{Paragraph 1 -- The prior authorization (PA) problem.}
+\section{Application and System Design}
 \begin{itemize}
-  \item What PA is: a payer requires approval before a treatment, drug or procedure is covered.
-  \item Why it matters: delays care, administrative burden on clinicians and payers \verify{cite an AMA PA survey statistic, e.g. hours per week per physician}.
-  \item Decisions require matching unstructured patient records against insurer criteria and clinical evidence -- a natural fit for retrieval-augmented generation (RAG) \citep{lewis2020rag}.
+  \item \textbf{Domain:} An insurer uses the system to assist human reviewers with prior authorization requests for medical treatment.
+  \item \textbf{Inputs:} Selected request information, such as diagnosis, proposed treatment, prior treatments, and the applicable coverage criteria.
+  \item \textbf{Probabilistic model:} A deep ensemble of separately trained neural-network classifiers estimates the probability that a request meets the insurer's coverage criteria. Average the classifiers' probabilities; their disagreement provides an additional indicator of uncertainty.
+  \item \textbf{Deployment:} Show the estimate and relevant request information to a human reviewer, who makes the final decision. Explain how training labels are obtained and distinguish past approval decisions from whether a request actually satisfies current criteria.
 \end{itemize}
 
-\todo{Paragraph 2 -- Our system in one sentence plus scope.}
-\begin{itemize}
-  \item State \emph{who operates it} (provider side preparing submissions vs.\ payer side deciding them). This choice drives most of the ethics discussion in Section~\ref{sec:ethics}.
-  \item State the allowed actions: e.g.\ auto-approve, route to human reviewer; \emph{never} auto-deny.
-\end{itemize}
-
-\todo{Paragraph 3 -- Roadmap of the report.}
-
-% =====================================================================
-\section{Domain and System Design}
-\label{sec:design}
-
-\subsection{Inputs and Retrieval}
-\label{sec:design-rag}
-
-\todo{Describe the three corpora and how they enter the pipeline.}
-\begin{itemize}
-  \item \textbf{Patient records}: structured fields (ICD-10/CPT codes, labs, meds) and unstructured clinical notes.
-  \item \textbf{Insurer criteria and policy documents}: the per-plan rules a request must satisfy.
-  \item \textbf{Peer-reviewed literature}: clinical evidence supporting medical necessity.
-  \item Embedding model $\to$ vector database $\to$ retriever $\to$ LLM generator (Figure~\ref{fig:system}).
-  \item Output of the generator: for each criterion $c_j$, a claim ``satisfied / not satisfied'' plus cited evidence spans.
-\end{itemize}
-
-\begin{figure}[t]
+\begin{figure}[htbp]
   \centering
   \includegraphics[width=0.65\linewidth]{ethics.drawio.png}
-  \caption{\todo{Update caption once the diagram is final.} Overview of the prior authorization system. (a) Out-of-distribution detector on incoming requests. (b) Claim verification and decision uncertainty on the generator's output.}
+  \caption{Existing diagram of the proposed prior authorization system.}
   \label{fig:system}
 \end{figure}
 
-\subsection{Stage A: Out-of-Distribution Detection on Incoming Requests}
-\label{sec:design-ood}
-
-% Purpose: flag requests unlike anything in the training/reference data
-% (rare disease, new drug, new plan, unusual record format) so they are
-% routed to a human rather than processed automatically. This is
-% *epistemic* uncertainty about the input, not a probability of approval.
-
-\todo{Describe the model, what it is trained on, the score, and the threshold.}
-
-% --- Current design: encoder half of a VAE.
-% Recommended: score with the full ELBO (needs the decoder), or fit a
-% density on the embeddings the RAG pipeline already computes.
-\begin{itemize}
-  \item Model: VAE \citep{kingma2014vae} trained on embeddings of historical, in-distribution requests. OOD score is the negative ELBO:
-  \[
-    s_{\text{OOD}}(x) = -\Big(\mathbb{E}_{q_\phi(z\mid x)}[\log p_\theta(x\mid z)] - \mathrm{KL}\big(q_\phi(z\mid x)\,\|\,p(z)\big)\Big).
-  \]
-  \item Alternative / baseline: class-conditional Gaussian (Mahalanobis) density on the embeddings \citep{lee2018mahalanobis}:
-  \(
-    s(x) = \min_k (h(x)-\mu_k)^\top \Sigma^{-1} (h(x)-\mu_k).
-  \)
-  \item Known failure mode: deep generative models can assign \emph{higher} likelihood to OOD data \citep{nalisnick2019know}; mitigation via likelihood ratios \citep{ren2019likelihood}. Mention why we still use it and how we validate it.
-  \item Threshold $\tau_{\text{OOD}}$ chosen on held-out data, e.g.\ at the 95th/99th percentile of in-distribution scores.
-  \item Action: $s_{\text{OOD}}(x) > \tau_{\text{OOD}} \Rightarrow$ route to human reviewer.
-\end{itemize}
-
-\subsection{Stage B: Uncertainty in the Generator's Claims}
-\label{sec:design-claims}
-
-% Purpose: estimate whether the LLM's per-criterion claims are correct
-% and supported by the retrieved evidence.
-
-\todo{Describe how each claim is scored.}
-\begin{itemize}
-  \item \textbf{Semantic entropy} \citep{kuhn2023semantic,farquhar2024detecting}: sample $M$ answers per criterion, cluster them by bidirectional entailment into meaning classes $C$, and compute
-  \[
-    \mathrm{SE}(x) = -\sum_{C} p(C\mid x)\log p(C\mid x), \qquad p(C\mid x) = \sum_{s \in C} p(s\mid x).
-  \]
-  High SE $\Rightarrow$ the model is unsure \emph{what} the answer is.
-  \item \textbf{Groundedness}: a natural language inference (NLI) model gives $p(\text{entail}\mid \text{evidence}, \text{claim})$ for each claim against its cited passage. Low entailment $\Rightarrow$ claim not supported by the documents (possible hallucination).
-  \item \todo{If keeping the downstream VAE: explain what ``distance from the latent clusters'' measures (typicality of the answer) and why it is combined with, not a replacement for, the two scores above.}
-\end{itemize}
-
-\subsection{Stage C: Calibrated Decision and Abstention}
-\label{sec:design-decision}
-
-\todo{Describe how the stage scores turn into an action.}
-\begin{itemize}
-  \item A probabilistic classifier on [claim scores, SE, entailment, OOD score] estimates $p(\text{approve}\mid x)$, trained on historical adjudicated PA outcomes.
-  \item Epistemic uncertainty from a deep ensemble \citep{lakshminarayanan2017ensembles} or MC dropout \citep{gal2016dropout}; post-hoc temperature scaling for calibration \citep{guo2017calibration}.
-  \item Split conformal prediction \citep{angelopoulos2021gentle} gives a prediction set with guaranteed coverage $1-\alpha$:
-    $\{\text{approve}\}$ $\Rightarrow$ auto-approve; $\{\text{approve},\text{deny}\}$ or $\{\text{deny}\}$ $\Rightarrow$ human review.
-  \item Output to the reviewer: the decision, the probability, per-criterion evidence, and which stage raised a flag.
-\end{itemize}
-
-\subsection{Evaluation and Monitoring}
-\label{sec:design-eval}
-\todo{Short paragraph.}
-\begin{itemize}
-  \item Metrics: expected calibration error (ECE), AUROC for OOD detection, empirical conformal coverage, human-override rate.
-  \item Subgroup evaluation (age, sex, race/ethnicity, payer type, rare vs.\ common conditions).
-  \item Drift monitoring: new policies/drugs shift the input distribution; re-fit the OOD threshold and recalibrate on a schedule.
-\end{itemize}
-
-% =====================================================================
 \section{Effects of Poor Calibration}
-\label{sec:calibration}
-
-% Instruction bullet 1. Make it concrete for each stage and each
-% direction (over- vs. under-confident). A small table works well.
-
-\todo{Intro sentence: define calibration ($P(Y=1 \mid \hat p = p) = p$) and why it matters when thresholds drive automation.}
-
-\begin{table}[h]
-  \centering
-  \small
-  \begin{tabular}{p{2.6cm}p{6.2cm}p{6.2cm}}
-    \toprule
-    Component & Overconfident & Underconfident \\
-    \midrule
-    OOD detector (A) & \todo{novel cases processed automatically; rare-disease patients mishandled} & \todo{everything flagged; reviewer overload; automation bias returns via rubber-stamping} \\
-    Claim scores (B) & \todo{hallucinated evidence accepted as fact} & \todo{correct claims discarded; delays} \\
-    Decision (C) & \todo{wrong approvals (cost) or wrong denials (patient harm)} & \todo{system adds latency without benefit} \\
-    \bottomrule
-  \end{tabular}
-  \caption{\todo{Caption.} Consequences of miscalibration by component.}
-  \label{tab:calibration}
-\end{table}
-
-\todo{Discussion paragraph.}
 \begin{itemize}
-  \item Asymmetric harms: a wrong denial delays care; a wrong approval costs money. Which error is worse, and who bears it?
-  \item Calibration can differ by subgroup even when overall ECE is low -- under-represented groups may be systematically over- or underconfident.
-  \item Calibration degrades under distribution shift (new policy year), which is exactly when Stage A should fire.
-  \item LLM verbalized/token probabilities are often poorly calibrated \citep{kadavath2022language}; this is why we do not use them directly.
+  \item Define calibration with an example: among requests assigned 80\% probability, roughly 80\% should meet the stated criteria.
+  \item Discuss how overconfidence can lead reviewers to trust incorrect recommendations, while underconfidence can reduce usefulness or delay review.
+  \item Consider differences across patient groups and changes in coverage policies over time.
 \end{itemize}
 
-% =====================================================================
-\section{Deterministic vs.\ Probabilistic Models}
-\label{sec:deterministic}
-
-% Instruction bullet 2.
-
-\todo{Discussion.}
+\section{Deterministic versus Probabilistic Models}
 \begin{itemize}
-  \item A deterministic pipeline (point-estimate classifier, greedy LLM decoding) returns a single answer with no ``I don't know''.
-  \item No principled abstention $\Rightarrow$ either everything is automated or everything is reviewed.
-  \item A softmax score is not epistemic uncertainty: a deterministic network can be confidently wrong far from the training data.
-  \item Greedy decoding hides the variability semantic entropy exposes: the same request could get different answers on re-sampling.
-  \item Counterpoint: deterministic outputs are reproducible and easier to audit -- discuss the trade-off and how we keep auditability (fixed seeds, logged samples).
+  \item Compare the ensemble with a single classifier that outputs only a yes/no recommendation.
+  \item Explain how a probability and disagreement among ensemble members can convey uncertainty. A deterministic system can also use rules to flag requests for review.
+  \item Discuss the trade-off between a simpler output and the risk of hiding uncertainty.
 \end{itemize}
 
-% =====================================================================
-\section{Communicating Uncertainty to Stakeholders}
-\label{sec:communication}
-
-% Instruction bullet 3. Consider each audience separately.
-
-\todo{Discussion by audience.}
+\section{Communicating Uncertainty}
 \begin{itemize}
-  \item \textbf{Human reviewers}: per-criterion confidence and evidence focus attention on uncertain items; risk of automation bias when confidence is high.
-  \item \textbf{Clinicians / patients}: an explanation such as ``criterion 3 could not be verified from the record'' is actionable; a raw probability is not.
-  \item \textbf{Regulators / public}: documented coverage guarantees (conformal) and calibration reports support audits.
-  \item Limits: probabilities are often misread; a number can lend false authority to a decision. Discuss presentation choices (categories vs.\ numbers).
+  \item Explain how the probability and model disagreement might help reviewers interpret a recommendation.
+  \item Discuss whether and how the decision and its uncertainty should be explained to patients and clinicians.
+  \item Consider how numerical confidence could be misunderstood or encourage excessive trust.
 \end{itemize}
 
-% =====================================================================
 \section{Other Ethical Concerns}
-\label{sec:ethics}
-
-\todo{Pick 3--4 and give each a short paragraph.}
 \begin{itemize}
-  \item \textbf{Payer incentives and automated denial}: documented controversies over algorithmic denials in Medicare Advantage \verify{cite news/lawsuit sources}; regulatory responses such as the CMS prior authorization rule \verify{CMS-0057-F, 2024} and state laws requiring physician review of AI-assisted denials \verify{e.g. California SB 1120}.
-  \item \textbf{Bias in historical labels}: training on past PA decisions reproduces past denial patterns; health algorithms can encode racial bias through proxy targets \citep{obermeyer2019dissecting}.
-  \item \textbf{OOD flagging and equity}: patients with rare conditions or atypical records are flagged more often -- slower care for those already underserved, unless flagged cases are prioritized.
-  \item \textbf{Privacy}: PHI in the retrieval index and in LLM prompts; HIPAA; data retention and vendor access.
-  \item \textbf{Accountability}: who is responsible for a wrong decision -- the model vendor, the payer, or the reviewer who accepted the recommendation?
-  \item \textbf{Literature quality}: retrieved journal articles can be outdated, retracted or industry-funded.
+  \item \textbf{Bias:} Historical decisions and underrepresented patient groups may produce uneven errors.
+  \item \textbf{Privacy:} Patient records contain sensitive health information.
+  \item \textbf{Accountability:} Identify who is responsible for decisions, explanations, and appeals.
 \end{itemize}
 
-% =====================================================================
-\section{Conclusion}
-\label{sec:conclusion}
-
-\todo{3--5 sentences: restate the design, the main role of uncertainty (routing to humans), and the main ethical safeguard (no automated denials, calibrated thresholds, subgroup audits).}
-
-\bibliographystyle{plainnat}
-\bibliography{references}
-
+% The completed report should be submitted as a PDF of at least three pages.
 \end{document}
