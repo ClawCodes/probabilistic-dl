@@ -14,19 +14,19 @@
 
 \section{Introduction}
 
-Before an insurer will pay for certain treatments, such as advanced imaging, specialty drugs, or elective surgery, the treating provider must obtain prior authorization.
+  Before an insurer will pay for certain treatments, such as advanced imaging, specialty drugs, or elective surgery, the treating provider must obtain prior authorization.
 Prior authorization is a process in which the treating provider will answer a set of insurer criteria that the patient must fulfill in order for insurance to cover the cost of care.
 The treating provider must provide evidence from the patient's medical record and/or peer-reviewed articles which support their answer to the criteria.
 Today this process is largely performed through manual review.
 A reviewer reads the patient's clinical records, compares them against each criterion, and consults medical literature when the criteria requires evidence of treatment effectiveness.
 The process is slow and expensive and delays in authorization can also delay a patient's care.
-Automating the prior authorization process would be benefit providers and patients as the providers will spend less time on filling out paper work, allowing them to spend more time focusing on patients, and the patient will be approved for care almost instantly.
+Automating the prior authorization process would benefit providers and patients as the providers will spend less time on filling out paper work, allowing them to spend more time focusing on patients, and the patient will be approved for care almost instantly.
 However, the criteria is complicated, medical records are messy and non-standard, and incentives are misaligned.
 This raises the question of if a model can be trusted to make these decisions and what considerations need to be made to ensure the best outcomes for the patient, provider, and insurer.
 
 \section{Application and System Design}
 
-Figure~\ref{fig:system} shows our system for automating the prior authorization process.
+  Figure~\ref{fig:system} shows our system for automating the prior authorization process.
 We use a Retrival Augmented Generation (RAG) patten in which the patient's health records and peer reviewed articles are chunked, embedded, and stored in a vector database.
 The Retriever then iterates over each of the insurer's criteria, fetches the most similar patient records and peer-reviewed articles, and forwards the criterion along with the relevant records and articles to an LLM.
 The LLM is asked to review the provided records and articles and provide a response to the criterion along with snippets of evidence supporting any claims made within the response.
@@ -34,7 +34,7 @@ We then embed the LLM's response, supporting evidence included, along with the c
 Since the generator's answers cannot be acted on directly, as an LLM can produce fluent, confident answers that misreads a record or cites a passage that does not support a claim, and its own token probabilities are not a reliable measure of whether the answer is correct.
 We add the deep ensemble to provide an estimate of whether the generated answer is correct and supported by the cited evidence.
 
-Consider a criterion $c_k$ and the embedding of the criterion and generated answer, $z_k$.
+  Consider a criterion $c_k$ and the embedding of the criterion and generated answer, $z_k$.
 The deep ensemble of $M$ classifiers takes the embedding as input.
 Each member $f_m$ is an MLP trained on the same labeled data but from different random initializations and data ordering, and each outputs
 
@@ -60,7 +60,7 @@ If every member predicts $0.5$, then $\bar{p}_k = 0.5$ but $\mathrm{MI}_k \appro
 If half the members predict $0.95$ and the other half predict $0.05$, $\bar{p}_k$ is again $0.5$ but $\mathrm{MI}_k$ is high, suggesting we encountered an input not like the training data, such as a new treatment or policy.
 This provides insight into the epistemic uncertainty.
 
-A criterion passes when the ensemble is confident that the generated
+  A criterion passes when the ensemble is confident that the generated
 answer is correct, the members agree, and the answer says the criterion is
 met:
 \[
@@ -74,7 +74,7 @@ The thresholds $\tau_p$ and $\tau_{\mathrm{MI}}$ are chosen on a held-out
 calibration set so that the error rate among automatic approvals stays
 below a target level $\alpha$, for example $1\%$.
 
-The reviewer who receives the uncertain request reviews the criterion's generated answer and cited passages along with the ensembles averaged probability $\bar{p}_k$.
+  The reviewer who receives the uncertain request reviews the criterion's generated answer and cited passages along with the ensembles averaged probability $\bar{p}_k$.
 The reviewer makes the final decision, which the patient or provider can appeal.
 The reviewer's judgments of the generated answers, along with the outcomes of
 appeals, become new training labels, and the ensemble is periodically
@@ -89,13 +89,24 @@ retrained and recalibrated.
 
 
 \section{Effects of Poor Calibration}
-\begin{itemize}
-  \item Define calibration with an example: among generated answers assigned $\bar{p} = 0.8$, roughly 80\% should be correct and supported. Measure it with reliability diagrams, expected calibration error, NLL, and Brier score; correct it with temperature scaling.
-  \item Overconfidence: incorrect answers pass the thresholds and requests are approved automatically without review. Confident but wrong ``not met'' answers can also anchor reviewers toward denial.
-  \item Underconfidence: more requests go to human review, increasing workload and delaying care.
-  \item Limitation of the shared input: every member sees the same embedding, so if the generator is confidently wrong in a way the embedding does not reveal, all members agree and MI stays low.
-  \item Calibration can drift: changes to coverage policy, new treatments, or updates to the generator or embedding model change the input distribution. Consider differences across patient groups and the need for ongoing monitoring.
-\end{itemize}
+Our entire system relies on our model being well calibrated.
+The thresholds $\tau_p$ and $\tau_{\mathrm{MI}}$ decide which requests skip human review.
+Poor calibration can cause incorrect claims to be automatically approved or correct claims to be denied.
+
+An overconfident model is more sure of itself than it should be, so wrong answers clear the thresholds and requests are approved automatically without human review.
+On the surface this sounds harmless and even advantageous to the patient, however, many criteria are set for the patient's sake, such as requiring that a safer treatment be tried first.
+In this case a patient may receive a treatment that was not appropriate for them , and the clinician has no reason to second-guess and approval.
+The insurer pays for care its policy did not cover, and since automatic approvals aren't human reviewed, it may take quite some time for the harmful approval to be found resulting in the patient potentially being harmed.
+
+An underconfident model doubts answers that are actually correct, so fewer requests pass and more are sent to review.
+This results in patients waiting longer for care they qualify for, and for some conditions their health gets worse in the meantime.
+Clinicians are burdened with more labor, paperwork, and phone calls, taking more time from their patient's and putting strain on the health care system.
+Reviewers get buried in cases that did not need review and with less time devoted per case, the reviewers are more likely to rubber-stamp a request that actually did require a careful assessment.
+
+The components of the system are dynamic.
+Coverage policies change, new drugs enter the market, the LLM and embedding models are updated periodically and any of these changes can result in the ensemble becoming miscalibrated.
+Calibration can also be ok on average but poor for particular patients, for example if a patient goes to a clinic that uses non-standard documentation, then these patients can face a higher frequency of wrongful delays and denials.
+This could result in a bias towards particular groups or geographic areas.
 
 \section{Deterministic versus Probabilistic Models}
 A deterministic classifier that outputs only a correct or incorrect label would give the insurer a simpler decision for each generated answer, and would certainly be faster to compute.
