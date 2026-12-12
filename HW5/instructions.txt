@@ -1,0 +1,9 @@
+For this assignment, you will be considering the ethical implications of using probabilistic deep learning tools in deployed systems. To do this, you should pick a realistic application of a probabilistic model in some deployed tool that will be used in the real world (e.g. autonomous vehicle, ad sales agent, stock trading agent, crime prediction system, etc.). Use your creativity in coming up with this! You wont need to implement any code, but you're welcome to if you think it can help with your report and analysis.
+
+Your report needs to first detail the desired domain and what your deployed system design would look like. Be specific about what kinds of probabilistic deep learning models would be used in this solution. Then analyze the importance and effects of using a probabilistic model. Some topics you should consider in your analysis are:
+- What happens if the predictive probabilities are poorly calibrated? (e.g. over confident or under confident)
+- What would happen if a deterministic model were used instead of the probabilistic model
+- Does the probabilistic nature of the model help better communicate, e.g. to users or the public, how the system is being used or how it's coming to make its decision?
+- Any other ethical concerns related to the use of machine learning, probabilistic and stochastic models, in the application domain.
+
+Your PDF report should be at least 3 pages in length. You can again work with a partner.

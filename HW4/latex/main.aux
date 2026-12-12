@@ -1,15 +1,42 @@
 \relax 
+\citation{lipman2023flow,hermans2026lecture}
+\citation{pooladian2023multisample}
+\citation{lecun1998gradient}
+\citation{binkowski2018demystifying}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {2}Methods}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Data}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Models}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Training}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Sampling and Evaluation}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Methods}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Data}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Two moons}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Data}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Models}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Training}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.5}Sampling and Evaluation}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {3}Two Moons}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Training Loss}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Time Sampling}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Learned Paths and Velocity Field}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Sampling Cost}{2}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {4}MNIST}{2}{}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Limitations and Conclusion}{2}{}\protected@file@percent }
-\gdef \@abspage@last{2}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Pairing, Time Sampling, and Sampling Cost}{2}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces MNIST KID versus sampling cost for pairing and time-sampling choices.}}{2}{}\protected@file@percent }
+\newlabel{fig:mnist_kid_vs_nfe}{{1}{2}{}{figure.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Generated MNIST samples at different Euler NFE budgets, comparing independent and minibatch OT pairing using the same initial noise.}}{3}{}\protected@file@percent }
+\newlabel{fig:mnist_samples_nfe}{{2}{3}{}{figure.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Left: test CFM loss at fixed times for uniform and logit-normal time sampling. Right: ratio of OT to independent squared pairing distances across minibatch sizes.}}{3}{}\protected@file@percent }
+\newlabel{fig:mnist_loss_vs_t}{{3}{3}{}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Training-Set Size and Memorization}{3}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces MNIST quality, nearest-neighbor distances, and loss versus training-set size.}}{4}{}\protected@file@percent }
+\newlabel{fig:mnist_memorization_summary}{{4}{4}{}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Nearest-training-image distances for generated and held-out images, in pixel and classifier-feature spaces, across training-set sizes.}}{4}{}\protected@file@percent }
+\newlabel{fig:mnist_memorization_hist}{{5}{4}{}{figure.5}{}}
+\bibstyle{plainnat}
+\bibdata{references}
+\bibcite{binkowski2018demystifying}{{1}{2018}{{Bi{\'n}kowski et~al.}}{{Bi{\'n}kowski, Sutherland, Arbel, and Gretton}}}
+\bibcite{hermans2026lecture}{{2}{2026}{{Hermans}}{{}}}
+\bibcite{lecun1998gradient}{{3}{1998}{{LeCun et~al.}}{{LeCun, Bottou, Bengio, and Haffner}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Generated images and their nearest training images for the smallest and largest training sets.}}{5}{}\protected@file@percent }
+\newlabel{fig:mnist_nn_pairs}{{6}{5}{}{figure.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Limitations and Conclusion}{5}{}\protected@file@percent }
+\bibcite{lipman2023flow}{{4}{2023}{{Lipman et~al.}}{{Lipman, Chen, Ben-Hamu, Nickel, and Le}}}
+\bibcite{pooladian2023multisample}{{5}{2023}{{Pooladian et~al.}}{{Pooladian, Ben-Hamu, Domingo-Enrich, Amos, Lipman, and Chen}}}
+\gdef \@abspage@last{6}
